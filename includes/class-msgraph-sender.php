@@ -384,7 +384,15 @@ class MSGraph_Sender
 
             $name = '';
             if (preg_match('/^(.*)<([^>]+)>$/', $recipient, $matches)) {
-                $name  = trim($matches[1], " \t\n\r\0\x0B\"'");
+                $name = trim($matches[1]);
+                // Remove only a matching outer pair, preserving punctuation in the name.
+                if (strlen($name) >= 2 && $name[0] === substr($name, -1)) {
+                    if ('"' === $name[0]) {
+                        $name = strtr(substr($name, 1, -1), array('\\"' => '"', '\\\\' => '\\'));
+                    } elseif ("'" === $name[0]) {
+                        $name = substr($name, 1, -1);
+                    }
+                }
                 $email = trim($matches[2]);
             } else {
                 $email = $recipient;
